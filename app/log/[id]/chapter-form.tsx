@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useActionState, useRef, useState } from 'react'
+import Link from 'next/link'
 
 import {
   createChapter,
@@ -80,6 +81,42 @@ export function ChapterForm({
 
   const describedBy = (field: ChapterFieldName) =>
     state.fieldErrors?.[field]?.length ? `${field}-error` : undefined
+
+  if (state.status === 'success') {
+    return (
+      <section className="space-y-6 rounded-3xl border border-yellow-500/60 bg-black/60 p-6 text-center shadow-[0_0_35px_rgba(250,204,21,0.18)]">
+        <p className="text-sm uppercase tracking-[0.35em] text-yellow-400">
+          Chapter Sealed
+        </p>
+        <h2 className="font-serif text-4xl text-white">
+          {state.title ?? 'Your chapter is sealed.'}
+        </h2>
+        <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5">
+          <p className="mb-3 text-sm uppercase tracking-[0.25em] text-yellow-500">
+            Save Your Keeper Code
+          </p>
+          <p className="select-all break-all font-serif text-5xl font-bold text-yellow-400">
+            {state.keeperCode}
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+            Screenshot this. We cannot recover it for you later, and anyone who
+            has it can leave Echoes as this keeper.
+          </p>
+        </div>
+        <p className="text-lg leading-relaxed text-zinc-300">
+          {state.message}
+        </p>
+        {state.archiveHref ? (
+          <Link
+            href={state.archiveHref}
+            className="block rounded-xl bg-yellow-500 px-6 py-4 text-lg font-bold text-black transition hover:bg-yellow-400"
+          >
+            View the Archive
+          </Link>
+        ) : null}
+      </section>
+    )
+  }
 
   const submitAction = async (formData: FormData) => {
     if (!preparedPhoto) {

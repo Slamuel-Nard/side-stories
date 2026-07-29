@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
 import { ArtifactRecord } from '@/app/ui/artifact-record'
-import { getArtifact, getArtifactStories } from '@/lib/data'
+import { getArtifact, getArtifactEchoes, getArtifactStories } from '@/lib/data'
 
 export default async function ArchiveArtifactPage({
   params,
@@ -11,9 +11,10 @@ export default async function ArchiveArtifactPage({
 }) {
   await connection()
   const { id } = await params
-  const [artifact, stories] = await Promise.all([
+  const [artifact, stories, echoes] = await Promise.all([
     getArtifact(id),
     getArtifactStories(id),
+    getArtifactEchoes(id),
   ])
 
   if (!artifact) notFound()
@@ -21,6 +22,7 @@ export default async function ArchiveArtifactPage({
   return (
     <ArtifactRecord
       artifact={artifact}
+      echoes={echoes}
       stories={stories}
       keeperAccess={false}
     />

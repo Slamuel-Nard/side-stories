@@ -1,7 +1,6 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 
 import {
   processChapterSubmission,
@@ -15,7 +14,9 @@ import {
 } from '@/lib/chapter-photo-storage'
 import { getArtifact, submitStory } from '@/lib/data'
 import {
+  createKeeperCodeHash,
   createSubmissionFingerprint,
+  generateKeeperCode,
   getClientIp,
 } from '@/lib/submission-security'
 
@@ -62,6 +63,10 @@ export async function createChapter(
   )
   const result = await processChapterSubmission(formData, fingerprint, {
     artifactExists: async (artifactId) => Boolean(await getArtifact(artifactId)),
+    createKeeperCode: () => {
+      const code = generateKeeperCode()
+      return { code, hash: createKeeperCodeHash(code, secret) }
+    },
     uploadPhoto: (file, artifactId) =>
       uploadChapterPhoto(file, 'standard', artifactId),
     removePhoto: removeChapterPhoto,
@@ -71,7 +76,23 @@ export async function createChapter(
   })
 
   if (result.status === 'accepted') {
-    redirect(`/artifact/${encodeURIComponent(result.artifactId)}`)
+    return {
+      archiveHref: `/artifact/${encodeURIComponent(result.artifactId)}`,
+      artifactId: result.artifactId,
+      keeperCode: result.keeperCode,
+      message:
+        'Save this code. It lets you return later to leave Echoes on this relic’s past and future chapters.',
+      status: 'success',
+      title: 'Your chapter is sealed.',
+      values: {
+        event: '',
+        traveler_name: '',
+        instagram_handle: '',
+        story: '',
+        next_destination: '',
+        message_to_future_holders: '',
+      },
+    }
   }
 
   return result.state

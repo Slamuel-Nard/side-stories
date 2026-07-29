@@ -2,7 +2,11 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
 import { ArtifactRecord } from '@/app/ui/artifact-record'
-import { getAlphaArtifact, getAlphaArtifactStories } from '@/lib/data'
+import {
+  getAlphaArtifact,
+  getAlphaArtifactEchoes,
+  getAlphaArtifactStories,
+} from '@/lib/data'
 
 export default async function AlphaArchivePage({
   params,
@@ -11,9 +15,10 @@ export default async function AlphaArchivePage({
 }) {
   await connection()
   const { id } = await params
-  const [artifact, stories] = await Promise.all([
+  const [artifact, stories, echoes] = await Promise.all([
     getAlphaArtifact(id),
     getAlphaArtifactStories(id),
+    getAlphaArtifactEchoes(id),
   ])
 
   if (!artifact) notFound()
@@ -26,6 +31,8 @@ export default async function AlphaArchivePage({
       backHref="/alpha"
       backLabel="✦ Alpha Test"
       chronicleTitle="The Alpha Chronicle"
+      echoes={echoes}
+      echoScope="alpha"
       emptyText="No alpha chapters have been recorded yet."
       journeyLabel="Alpha Journey"
       keeperAccess

@@ -10,6 +10,11 @@ import {
 import { countUniqueLocations } from '@/lib/location'
 import { getChapterPhotoUrl } from '@/lib/chapter-photo-storage'
 import type { Database } from '@/lib/supabase/database.types'
+import {
+  KeeperEchoProvider,
+  KeeperEchoThread,
+} from '@/app/ui/keeper-echoes'
+import type { KeeperScope } from '@/lib/data'
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
@@ -34,6 +39,15 @@ type Story = Pick<
   | 'story'
   | 'traveler_name'
 >
+type KeeperEcho = Pick<
+  Database['public']['Tables']['story_echoes']['Row'],
+  | 'created_at'
+  | 'echo'
+  | 'id'
+  | 'keeper_label'
+  | 'keeper_story_id'
+  | 'story_id'
+>
 
 export function ArtifactRecord({
   actionHref,
@@ -43,6 +57,8 @@ export function ArtifactRecord({
   backLabel = '✦ Archive',
   chronicleTitle = 'The Chronicle',
   emptyText = 'No chapters have been recorded yet.',
+  echoes = [],
+  echoScope = 'standard',
   journeyLabel = 'Artifact Journey',
   stories,
   status = 'Active',
@@ -64,6 +80,8 @@ export function ArtifactRecord({
   backLabel?: string
   chronicleTitle?: string
   emptyText?: string
+  echoes?: KeeperEcho[]
+  echoScope?: KeeperScope
   journeyLabel?: string
   stories: Story[]
   status?: string
@@ -80,6 +98,13 @@ export function ArtifactRecord({
   const locationCount = countUniqueLocations(
     stories.map((story) => story.event),
   )
+  const echoesByStoryId = new Map<string, KeeperEcho[]>()
+
+  for (const echo of echoes) {
+    const storyEchoes = echoesByStoryId.get(echo.story_id) ?? []
+    storyEchoes.push(echo)
+    echoesByStoryId.set(echo.story_id, storyEchoes)
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-yellow-950 via-black to-black p-6 text-white">
@@ -236,7 +261,8 @@ export function ArtifactRecord({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-yellow-700/40 bg-black/40 p-6 shadow-[0_0_35px_rgba(250,204,21,0.10)] md:p-8">
+        <KeeperEchoProvider artifactId={artifact.id} scope={echoScope}>
+          <section className="rounded-2xl border border-yellow-700/40 bg-black/40 p-6 shadow-[0_0_35px_rgba(250,204,21,0.10)] md:p-8">
           <p className="mb-4 text-sm uppercase tracking-[0.35em] text-yellow-400">
             {summaryTitle}
           </p>
@@ -381,6 +407,10 @@ export function ArtifactRecord({
                         </p>
                       </div>
                     ) : null}
+                    <KeeperEchoThread
+                      echoes={echoesByStoryId.get(story.id) ?? []}
+                      storyId={story.id}
+                    />
                   </article>
                 ))}
               </div>
@@ -398,7 +428,8 @@ export function ArtifactRecord({
               </span>
             </Link>
           ) : null}
-        </section>
+          </section>
+        </KeeperEchoProvider>
       </div>
     </main>
   )

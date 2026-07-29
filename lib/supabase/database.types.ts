@@ -78,6 +78,66 @@ export type Database = {
         }
         Relationships: []
       }
+      alpha_story_echoes: {
+        Row: {
+          artifact_id: string
+          created_at: string
+          echo: string
+          id: string
+          keeper_label: string | null
+          keeper_story_id: string
+          story_id: string
+        }
+        Insert: {
+          artifact_id: string
+          created_at?: string
+          echo: string
+          id?: string
+          keeper_label?: string | null
+          keeper_story_id: string
+          story_id: string
+        }
+        Update: {
+          artifact_id?: string
+          created_at?: string
+          echo?: string
+          id?: string
+          keeper_label?: string | null
+          keeper_story_id?: string
+          story_id?: string
+        }
+        Relationships: []
+      }
+      story_echoes: {
+        Row: {
+          artifact_id: string
+          created_at: string
+          echo: string
+          id: string
+          keeper_label: string | null
+          keeper_story_id: string
+          story_id: string
+        }
+        Insert: {
+          artifact_id: string
+          created_at?: string
+          echo: string
+          id?: string
+          keeper_label?: string | null
+          keeper_story_id: string
+          story_id: string
+        }
+        Update: {
+          artifact_id?: string
+          created_at?: string
+          echo?: string
+          id?: string
+          keeper_label?: string | null
+          keeper_story_id?: string
+          story_id?: string
+        }
+        Relationships: []
+      }
       stories: {
         Row: {
           artifact_id: string
@@ -126,6 +186,8 @@ export type Database = {
           p_event: string | null
           p_fingerprint: string
           p_instagram_handle: string | null
+          p_keeper_code_hash: string
+          p_keeper_label: string | null
           p_message_to_future_holders: string | null
           p_next_destination: string | null
           p_photo_path: string | null
@@ -140,6 +202,8 @@ export type Database = {
           p_event: string | null
           p_fingerprint: string
           p_instagram_handle: string | null
+          p_keeper_code_hash: string
+          p_keeper_label: string | null
           p_message_to_future_holders: string | null
           p_next_destination: string | null
           p_photo_path: string | null
@@ -147,6 +211,25 @@ export type Database = {
           p_traveler_name: string | null
         }
         Returns: string
+      }
+      submit_keeper_echo: {
+        Args: {
+          p_artifact_id: string
+          p_code_hash: string
+          p_echo: string
+          p_fingerprint: string
+          p_scope: string
+          p_story_id: string
+        }
+        Returns: string
+      }
+      verify_keeper_code: {
+        Args: {
+          p_artifact_id: string
+          p_code_hash: string
+          p_scope: string
+        }
+        Returns: boolean
       }
     }
     Enums: Record<never, never>

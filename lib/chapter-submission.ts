@@ -15,9 +15,13 @@ import type {
 } from '@/lib/data'
 
 export type ChapterActionState = {
+  archiveHref?: string
+  artifactId?: string
   fieldErrors?: Partial<Record<ChapterFieldName | 'photo', string[]>>
+  keeperCode?: string
   message?: string
-  status: 'idle' | 'error'
+  status: 'idle' | 'error' | 'success'
+  title?: string
   values: ChapterFormValues
 }
 
@@ -28,6 +32,7 @@ export const initialChapterState: ChapterActionState = {
 
 export type ChapterSubmissionDependencies = {
   artifactExists: (artifactId: string) => Promise<boolean>
+  createKeeperCode: () => { code: string; hash: string }
   removePhoto?: (path: string) => Promise<void>
   submit: (submission: StorySubmission) => Promise<StorySubmissionResult>
   uploadPhoto?: (file: File, artifactId: string) => Promise<string>
@@ -52,7 +57,7 @@ export async function processChapterSubmission(
   fingerprint: string,
   dependencies: ChapterSubmissionDependencies,
 ): Promise<
-  | { artifactId: string; status: 'accepted' }
+  | { artifactId: string; keeperCode: string; status: 'accepted' }
   | { state: ChapterActionState; status: 'error' }
 > {
   const values = valuesFromFormData(formData)
@@ -135,11 +140,15 @@ export async function processChapterSubmission(
       )
     }
 
+    const keeperCode = dependencies.createKeeperCode()
+
     const result = await dependencies.submit({
       artifactId: chapter.artifact_id,
       event: chapter.event,
       fingerprint,
       instagramHandle: chapter.instagram_handle,
+      keeperCodeHash: keeperCode.hash,
+      keeperLabel: chapter.traveler_name,
       messageToFutureHolders: chapter.message_to_future_holders,
       nextDestination: chapter.next_destination,
       photoPath,
@@ -175,6 +184,7 @@ export async function processChapterSubmission(
     return {
       status: 'accepted',
       artifactId: chapter.artifact_id,
+      keeperCode: keeperCode.code,
     }
   } catch (error) {
     console.error('Chapter submission failed', error)

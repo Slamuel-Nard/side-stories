@@ -1,18 +1,27 @@
 import type { NextConfig } from 'next'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const chapterPhotoPattern = supabaseUrl
-  ? (() => {
-      const url = new URL(supabaseUrl)
+function getChapterPhotoPattern() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 
-      return {
-        protocol: url.protocol.slice(0, -1) as 'http' | 'https',
-        hostname: url.hostname,
-        port: url.port,
-        pathname: '/storage/v1/object/public/chapter-photos/**',
-      }
-    })()
-  : null
+  if (!supabaseUrl) return null
+
+  try {
+    const url = new URL(supabaseUrl)
+
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+
+    return {
+      protocol: url.protocol.slice(0, -1) as 'http' | 'https',
+      hostname: url.hostname,
+      port: url.port,
+      pathname: '/storage/v1/object/public/chapter-photos/**',
+    }
+  } catch {
+    return null
+  }
+}
+
+const chapterPhotoPattern = getChapterPhotoPattern()
 
 const nextConfig: NextConfig = {
   experimental: {

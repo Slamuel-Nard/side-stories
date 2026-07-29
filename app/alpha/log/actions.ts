@@ -1,7 +1,6 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 
 import {
   processChapterSubmission,
@@ -15,7 +14,9 @@ import {
 } from '@/lib/chapter-photo-storage'
 import { getAlphaArtifact, submitAlphaStory } from '@/lib/data'
 import {
+  createKeeperCodeHash,
   createSubmissionFingerprint,
+  generateKeeperCode,
   getClientIp,
 } from '@/lib/submission-security'
 
@@ -63,6 +64,10 @@ export async function createAlphaChapter(
   const result = await processChapterSubmission(formData, fingerprint, {
     artifactExists: async (artifactId) =>
       Boolean(await getAlphaArtifact(artifactId)),
+    createKeeperCode: () => {
+      const code = generateKeeperCode()
+      return { code, hash: createKeeperCodeHash(code, secret) }
+    },
     uploadPhoto: (file, artifactId) =>
       uploadChapterPhoto(file, 'alpha', artifactId),
     removePhoto: removeChapterPhoto,
@@ -72,7 +77,23 @@ export async function createAlphaChapter(
   })
 
   if (result.status === 'accepted') {
-    redirect(`/alpha/archive/${encodeURIComponent(result.artifactId)}`)
+    return {
+      archiveHref: `/alpha/archive/${encodeURIComponent(result.artifactId)}`,
+      artifactId: result.artifactId,
+      keeperCode: result.keeperCode,
+      message:
+        'Save this code. It lets you return later to leave Echoes on this alpha relic’s past and future chapters.',
+      status: 'success',
+      title: 'Your alpha chapter is sealed.',
+      values: {
+        event: '',
+        traveler_name: '',
+        instagram_handle: '',
+        story: '',
+        next_destination: '',
+        message_to_future_holders: '',
+      },
+    }
   }
 
   return result.state

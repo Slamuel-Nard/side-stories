@@ -9,6 +9,8 @@ const STORY_FIELDS =
   'id,artifact_id,event,traveler_name,instagram_handle,story,photo_path,next_destination,message_to_future_holders,created_at' as const
 const STORY_SUMMARY_FIELDS =
   'id,artifact_id,event,traveler_name,created_at' as const
+const ECHO_FIELDS =
+  'id,artifact_id,story_id,keeper_story_id,keeper_label,echo,created_at' as const
 
 export class DataAccessError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
@@ -106,6 +108,28 @@ export async function getAlphaArtifactStories(artifactId: string) {
   return data
 }
 
+export async function getArtifactEchoes(artifactId: string) {
+  const { data, error } = await getSupabaseReadClient()
+    .from('story_echoes')
+    .select(ECHO_FIELDS)
+    .eq('artifact_id', artifactId)
+    .order('created_at', { ascending: true })
+
+  if (error) fail('load keeper echoes', error)
+  return data
+}
+
+export async function getAlphaArtifactEchoes(artifactId: string) {
+  const { data, error } = await getSupabaseReadClient()
+    .from('alpha_story_echoes')
+    .select(ECHO_FIELDS)
+    .eq('artifact_id', artifactId)
+    .order('created_at', { ascending: true })
+
+  if (error) fail('load alpha keeper echoes', error)
+  return data
+}
+
 export async function getArtifactChapterCount(artifactId: string) {
   const { count, error } = await getSupabaseReadClient()
     .from('stories')
@@ -152,6 +176,8 @@ export type StorySubmission = {
   event: string | null
   fingerprint: string
   instagramHandle: string | null
+  keeperCodeHash: string
+  keeperLabel: string | null
   messageToFutureHolders: string | null
   nextDestination: string | null
   photoPath: string | null
@@ -172,6 +198,8 @@ export async function submitStory(
     p_event: submission.event,
     p_fingerprint: submission.fingerprint,
     p_instagram_handle: submission.instagramHandle,
+    p_keeper_code_hash: submission.keeperCodeHash,
+    p_keeper_label: submission.keeperLabel,
     p_message_to_future_holders: submission.messageToFutureHolders,
     p_next_destination: submission.nextDestination,
     p_photo_path: submission.photoPath,
@@ -213,6 +241,8 @@ export async function submitAlphaStory(
     p_event: submission.event,
     p_fingerprint: submission.fingerprint,
     p_instagram_handle: submission.instagramHandle,
+    p_keeper_code_hash: submission.keeperCodeHash,
+    p_keeper_label: submission.keeperLabel,
     p_message_to_future_holders: submission.messageToFutureHolders,
     p_next_destination: submission.nextDestination,
     p_photo_path: submission.photoPath,
@@ -231,6 +261,8 @@ export async function submitAlphaStory(
       p_event: submission.event,
       p_fingerprint: submission.fingerprint,
       p_instagram_handle: submission.instagramHandle,
+      p_keeper_code_hash: submission.keeperCodeHash,
+      p_keeper_label: submission.keeperLabel,
       p_message_to_future_holders: submission.messageToFutureHolders,
       p_next_destination: submission.nextDestination,
       p_photo_path: submission.photoPath,
@@ -242,26 +274,7 @@ export async function submitAlphaStory(
     error = fallback.error
   }
 
-  if (error) {
-    console.error(
-      'Supabase submit alpha chapter RPC failed; trying direct alpha insert',
-      error,
-    )
-
-    const { error: insertError } = await supabase.from('alpha_stories').insert({
-      artifact_id: submission.artifactId,
-      event: submission.event,
-      instagram_handle: submission.instagramHandle,
-      message_to_future_holders: submission.messageToFutureHolders,
-      next_destination: submission.nextDestination,
-      photo_path: submission.photoPath,
-      story: submission.story,
-      traveler_name: submission.travelerName,
-    })
-
-    if (insertError) fail('submit alpha chapter', insertError)
-    return 'accepted'
-  }
+  if (error) fail('submit alpha chapter', error)
 
   if (
     data !== 'accepted' &&
@@ -272,6 +285,77 @@ export async function submitAlphaStory(
       'submit alpha chapter',
       new Error(`Unexpected alpha submission result: ${data}`),
     )
+  }
+
+  return data
+}
+
+export type KeeperScope = 'alpha' | 'standard'
+
+export async function verifyKeeperCode({
+  artifactId,
+  codeHash,
+  scope,
+}: {
+  artifactId: string
+  codeHash: string
+  scope: KeeperScope
+}) {
+  const { data, error } = await getSupabaseReadClient().rpc(
+    'verify_keeper_code',
+    {
+      p_artifact_id: artifactId,
+      p_code_hash: codeHash,
+      p_scope: scope,
+    },
+  )
+
+  if (error) fail('verify keeper code', error)
+  return Boolean(data)
+}
+
+export type KeeperEchoSubmissionResult =
+  | 'accepted'
+  | 'invalid_code'
+  | 'rate_limited'
+  | 'story_not_found'
+
+export async function submitKeeperEcho({
+  artifactId,
+  codeHash,
+  echo,
+  fingerprint,
+  scope,
+  storyId,
+}: {
+  artifactId: string
+  codeHash: string
+  echo: string
+  fingerprint: string
+  scope: KeeperScope
+  storyId: string
+}): Promise<KeeperEchoSubmissionResult> {
+  const { data, error } = await getSupabaseReadClient().rpc(
+    'submit_keeper_echo',
+    {
+      p_artifact_id: artifactId,
+      p_code_hash: codeHash,
+      p_echo: echo,
+      p_fingerprint: fingerprint,
+      p_scope: scope,
+      p_story_id: storyId,
+    },
+  )
+
+  if (error) fail('submit keeper echo', error)
+
+  if (
+    data !== 'accepted' &&
+    data !== 'invalid_code' &&
+    data !== 'rate_limited' &&
+    data !== 'story_not_found'
+  ) {
+    fail('submit keeper echo', new Error(`Unexpected echo result: ${data}`))
   }
 
   return data

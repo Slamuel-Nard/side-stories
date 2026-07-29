@@ -20,6 +20,13 @@ function validForm(overrides: Record<string, string> = {}) {
   return formData
 }
 
+function createKeeperCode() {
+  return {
+    code: 'ABCD-EFGH',
+    hash: 'h'.repeat(64),
+  }
+}
+
 describe('chapter submission processing', () => {
   it('does not touch the database when validation fails', async () => {
     const artifactExists = vi.fn()
@@ -28,7 +35,7 @@ describe('chapter submission processing', () => {
     const result = await processChapterSubmission(
       validForm({ story: 'Too short' }),
       'fingerprint',
-      { artifactExists, submit },
+      { artifactExists, createKeeperCode, submit },
     )
 
     expect(result.status).toBe('error')
@@ -42,6 +49,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(false),
+        createKeeperCode,
         submit: vi.fn(),
       },
     )
@@ -58,6 +66,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         submit: vi.fn().mockResolvedValue('rate_limited'),
       },
     )
@@ -74,6 +83,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         submit: vi.fn().mockRejectedValue(new Error('database unavailable')),
       },
     )
@@ -93,6 +103,7 @@ describe('chapter submission processing', () => {
       'hashed-client-fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         submit,
       },
     )
@@ -100,6 +111,7 @@ describe('chapter submission processing', () => {
     expect(result).toEqual({
       status: 'accepted',
       artifactId: 'M-0001',
+      keeperCode: 'ABCD-EFGH',
     })
     expect(submit).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -125,6 +137,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         submit,
         uploadPhoto,
       },
@@ -152,6 +165,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         removePhoto,
         submit: vi.fn().mockResolvedValue('rate_limited'),
         uploadPhoto: vi.fn().mockResolvedValue('alpha/M-0001/photo.png'),
@@ -174,6 +188,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         submit: vi.fn(),
         uploadPhoto: vi.fn().mockRejectedValue(new Error('upload failed')),
       },
@@ -200,6 +215,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
         submit,
         uploadPhoto,
         validatePhotoPath: vi.fn().mockReturnValue(true),
@@ -227,6 +243,7 @@ describe('chapter submission processing', () => {
       'fingerprint',
       {
         artifactExists: vi.fn(),
+        createKeeperCode,
         submit,
         validatePhotoPath: vi.fn().mockReturnValue(false),
       },
