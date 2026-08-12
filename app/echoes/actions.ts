@@ -27,14 +27,6 @@ export type KeeperEchoState = {
   status: 'idle' | 'error' | 'success'
 }
 
-export const initialKeeperUnlockState: KeeperUnlockState = {
-  status: 'idle',
-}
-
-export const initialKeeperEchoState: KeeperEchoState = {
-  status: 'idle',
-}
-
 function archivePath(scope: KeeperScope, artifactId: string) {
   return scope === 'alpha'
     ? `/alpha/archive/${encodeURIComponent(artifactId)}`

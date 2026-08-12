@@ -12,8 +12,6 @@ import {
 
 import {
   createKeeperEcho,
-  initialKeeperEchoState,
-  initialKeeperUnlockState,
   unlockKeeperEchoes,
   type KeeperEchoState,
   type KeeperUnlockState,
@@ -36,6 +34,14 @@ type KeeperEchoContextValue = {
 }
 
 const KeeperEchoContext = createContext<KeeperEchoContextValue | null>(null)
+
+const initialKeeperUnlockState: KeeperUnlockState = {
+  status: 'idle',
+}
+
+const initialKeeperEchoState: KeeperEchoState = {
+  status: 'idle',
+}
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
