@@ -16,7 +16,7 @@ test('homepage opens a public artifact history without keeper controls', async (
   await expect(page.getByText(/only the current keeper/i)).toBeVisible()
   await expect(page.locator('[aria-hidden="true"].aspect-square')).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Seal Your Chapter' }),
+    page.getByRole('link', { name: 'Write Your Chapter' }),
   ).toHaveCount(0)
 })
 
@@ -33,7 +33,7 @@ test('printed QR artifact pages retain keeper chapter access', async ({
   await page.goto(`/artifact/${artifactId}`)
   await expect(page.locator('[aria-hidden="true"].aspect-square')).toHaveCount(0)
   await expect(
-    page.getByRole('link', { name: 'Seal Your Chapter' }),
+    page.getByRole('link', { name: 'Write Your Chapter' }),
   ).toBeVisible()
 })
 
@@ -43,7 +43,7 @@ test('invalid chapters preserve the form and show field errors', async ({
   await page.goto(`/log/${artifactId}`)
   await expect(page.getByLabel(/chapter photo/i)).toBeVisible()
   await page.getByLabel(/tell the story/i).fill('Too short')
-  await page.getByRole('button', { name: /seal this chapter/i }).click()
+  await page.getByRole('button', { name: /save my chapter/i }).click()
 
   await expect(page.getByRole('alert')).toContainText(/correct/i)
   await expect(page.getByText(/at least 20 characters/i)).toBeVisible()
@@ -75,7 +75,7 @@ test('alpha landing cards open their stories before chapter submission', async (
   await expect(page).toHaveURL(/\/alpha\/archive\//)
   await expect(page.getByText('The Alpha Chronicle')).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Seal Another Alpha Chapter' }),
+    page.getByRole('link', { name: 'Write Your Chapter' }),
   ).toBeVisible()
 })
 
@@ -96,8 +96,11 @@ test('valid chapters publish immediately with a public Instagram link', async ({
   await page.getByLabel(/traveler name/i).fill('Playwright Traveler')
   await page.getByLabel(/instagram username/i).fill(`@${handle}`)
   await page.getByLabel(/tell the story/i).fill(story)
-  await page.getByRole('button', { name: /seal this chapter/i }).click()
+  await page.getByRole('button', { name: /save my chapter/i }).click()
 
+  await expect(page.getByRole('heading', { name: /screenshot this/i })).toBeVisible()
+  await expect(page.getByText(`/artifact/${artifactId}`)).toBeVisible()
+  await page.getByRole('link', { name: /go read this artifact/i }).click()
   await expect(page).toHaveURL(new RegExp(`/artifact/${artifactId}$`))
   await expect(page.getByText(story)).toBeVisible()
   await expect(page.getByRole('link', { name: `@${handle}` })).toHaveAttribute(

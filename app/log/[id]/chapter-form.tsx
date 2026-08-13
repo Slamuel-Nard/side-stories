@@ -54,7 +54,7 @@ function FieldError({
 export function ChapterForm({
   action = createChapter,
   artifactId,
-  buttonLabel = '✦ Seal This Chapter',
+  buttonLabel = '✦ Save My Chapter',
   notice = (
     <>
       ✦ This chapter becomes public immediately and remains part of the
@@ -62,7 +62,7 @@ export function ChapterForm({
       tonight.
     </>
   ),
-  pendingLabel = 'Sealing Chapter…',
+  pendingLabel = 'Saving Chapter…',
   photoUploadAction = createChapterPhotoUpload,
 }: {
   action?: ChapterFormAction
@@ -83,26 +83,58 @@ export function ChapterForm({
     state.fieldErrors?.[field]?.length ? `${field}-error` : undefined
 
   if (state.status === 'success') {
+    const followLink = state.archiveUrl ?? state.archiveHref
+
     return (
-      <section className="space-y-6 rounded-3xl border border-yellow-500/60 bg-black/60 p-6 text-center shadow-[0_0_35px_rgba(250,204,21,0.18)]">
+      <section className="space-y-6 rounded-3xl border border-yellow-500/70 bg-black/70 p-6 text-center shadow-[0_0_45px_rgba(250,204,21,0.22)] md:p-8">
+        <div className="rounded-2xl border border-yellow-500/50 bg-yellow-500/10 p-5">
+          <p className="mb-2 text-sm uppercase tracking-[0.35em] text-yellow-400">
+            Before you close this page
+          </p>
+          <h2 className="font-serif text-4xl text-white md:text-5xl">
+            Screenshot this.
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-lg leading-relaxed text-zinc-300">
+            After you give the card away, this is how you can keep following
+            its journey.
+          </p>
+        </div>
+
         <p className="text-sm uppercase tracking-[0.35em] text-yellow-400">
-          Chapter Sealed
+          Chapter Saved
         </p>
         <h2 className="font-serif text-4xl text-white">
-          {state.title ?? 'Your chapter is sealed.'}
+          {state.title ?? 'Your chapter is saved.'}
         </h2>
+
+        {followLink ? (
+          <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5 text-left">
+            <p className="mb-3 text-center text-sm uppercase tracking-[0.25em] text-yellow-500">
+              Your Follow Link
+            </p>
+            <p className="mx-auto mb-4 max-w-2xl text-center leading-relaxed text-zinc-400">
+              Save this website link. It opens the artifact story page, not the
+              chapter-writing page.
+            </p>
+            <p className="select-all break-all rounded-xl border border-yellow-700/30 bg-black/60 p-4 text-center text-lg font-semibold text-yellow-200">
+              {followLink}
+            </p>
+          </div>
+        ) : null}
+
         <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5">
           <p className="mb-3 text-sm uppercase tracking-[0.25em] text-yellow-500">
-            Save Your Keeper Code
+            Your Keeper Code
           </p>
           <p className="select-all break-all font-serif text-5xl font-bold text-yellow-400">
             {state.keeperCode}
           </p>
           <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-            Screenshot this. We cannot recover it for you later, and anyone who
-            has it can leave Echoes as this keeper.
+            Save this too. It lets you come back later and leave Echoes on this
+            relic’s chapters. We cannot recover it for you later.
           </p>
         </div>
+
         <p className="text-lg leading-relaxed text-zinc-300">
           {state.message}
         </p>
@@ -111,7 +143,7 @@ export function ChapterForm({
             href={state.archiveHref}
             className="block rounded-xl bg-yellow-500 px-6 py-4 text-lg font-bold text-black transition hover:bg-yellow-400"
           >
-            View the Archive
+            Go Read This Artifact&apos;s Story
           </Link>
         ) : null}
       </section>
@@ -145,7 +177,7 @@ export function ChapterForm({
       formData.delete('photo')
       formData.set('photo_path', upload.path)
       formData.set('photo_signature', upload.signature)
-      setPhotoMessage('Photo uploaded. Sealing chapter…')
+      setPhotoMessage('Photo uploaded. Saving chapter…')
       formAction(formData)
     } catch (error) {
       console.error('Direct chapter photo upload failed', error)

@@ -16,6 +16,7 @@ import type {
 
 export type ChapterActionState = {
   archiveHref?: string
+  archiveUrl?: string
   artifactId?: string
   fieldErrors?: Partial<Record<ChapterFieldName | 'photo', string[]>>
   keeperCode?: string

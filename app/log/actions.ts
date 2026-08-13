@@ -20,6 +20,17 @@ import {
   getClientIp,
 } from '@/lib/submission-security'
 
+function publicUrl(path: string) {
+  try {
+    return new URL(
+      path,
+      process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.discoversidestories.com',
+    ).toString()
+  } catch {
+    return path
+  }
+}
+
 export async function createChapterPhotoUpload(artifactId: string) {
   const secret = process.env.SUBMISSION_HASH_SECRET
 
@@ -76,14 +87,17 @@ export async function createChapter(
   })
 
   if (result.status === 'accepted') {
+    const archiveHref = `/artifact/${encodeURIComponent(result.artifactId)}`
+
     return {
-      archiveHref: `/artifact/${encodeURIComponent(result.artifactId)}`,
+      archiveHref,
+      archiveUrl: publicUrl(archiveHref),
       artifactId: result.artifactId,
       keeperCode: result.keeperCode,
       message:
-        'Save this code. It lets you return later to leave Echoes on this relic’s past and future chapters.',
+        'Save this page before you pass the card on. The link below lets you keep following this relic’s story after it leaves your hands.',
       status: 'success',
-      title: 'Your chapter is sealed.',
+      title: 'Your chapter is saved.',
       values: {
         event: '',
         traveler_name: '',

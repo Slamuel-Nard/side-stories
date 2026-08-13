@@ -106,8 +106,8 @@ export default async function AlphaLogPage({
         <ChapterForm
           action={createAlphaChapter}
           artifactId={artifact.id}
-          buttonLabel="✦ Seal Alpha Chapter"
-          pendingLabel="Sealing Alpha Chapter…"
+          buttonLabel="✦ Save My Alpha Chapter"
+          pendingLabel="Saving Alpha Chapter…"
           photoUploadAction={createAlphaChapterPhotoUpload}
           notice={
             <>

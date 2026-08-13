@@ -153,7 +153,7 @@ export function KeeperEchoProvider({
           Were you a previous keeper?
         </h2>
         <p className="leading-relaxed text-zinc-300">
-          If you sealed a chapter for this relic, you received a Keeper Code.
+          If you saved a chapter for this relic, you received a Keeper Code.
           Enter it here to leave Echoes on past and future chapters.
         </p>
         {unlocked ? (
