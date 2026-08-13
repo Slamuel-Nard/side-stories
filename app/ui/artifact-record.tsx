@@ -51,7 +51,7 @@ type KeeperEcho = Pick<
 
 export function ArtifactRecord({
   actionHref,
-  actionLabel = 'Seal Your Chapter',
+  actionLabel = 'Write Your Chapter',
   artifact,
   backHref = '/',
   backLabel = '✦ Archive',
@@ -91,6 +91,7 @@ export function ArtifactRecord({
   keeperAccessCopy?: ReactNode
   qrMasked?: boolean
 }) {
+  const resolvedActionHref = actionHref ?? `/log/${artifact.id}`
   const imageLayout = getArtifactImageLayout(artifact.id)
   const travelerCount = new Set(
     stories.map((story) => story.traveler_name).filter(Boolean),
@@ -168,6 +169,41 @@ export function ArtifactRecord({
           </div>
         ) : null}
 
+        {keeperAccess ? (
+          <section className="mx-auto mb-8 rounded-3xl border border-yellow-500/70 bg-yellow-500/10 p-6 text-center shadow-[0_0_45px_rgba(250,204,21,0.18)] md:p-8">
+            <p className="mb-3 text-sm uppercase tracking-[0.35em] text-yellow-400">
+              Are you holding this relic?
+            </p>
+            <h2 className="mb-4 font-serif text-4xl text-white md:text-5xl">
+              Add your part to the story.
+            </h2>
+            <p className="mx-auto mb-6 max-w-2xl text-lg leading-relaxed text-zinc-300">
+              Write where you found it, what happened, and where you hope it
+              travels next.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <Link
+                href={resolvedActionHref}
+                className="group inline-flex items-center justify-center rounded-xl bg-yellow-500 px-7 py-4 text-xl font-black tracking-wide text-black shadow-[0_0_30px_rgba(250,204,21,0.35)] transition hover:bg-yellow-400"
+              >
+                <span>{actionLabel}</span>
+                <span className="ml-3 text-2xl transition group-hover:translate-x-1">
+                  ✦
+                </span>
+              </Link>
+              <Link
+                href="#relic-story"
+                className="inline-flex items-center justify-center rounded-xl border border-yellow-600/70 px-7 py-4 font-bold text-yellow-300 transition hover:border-yellow-400 hover:text-yellow-100"
+              >
+                Read the Story First
+              </Link>
+            </div>
+            <p className="mt-4 text-sm text-zinc-500">
+              Want the lore? Scroll down to read the path of the relic.
+            </p>
+          </section>
+        ) : null}
+
         <section className="mx-auto mb-10 overflow-hidden rounded-2xl border border-yellow-700/40 bg-black/40 shadow-[0_0_35px_rgba(250,204,21,0.12)]">
           <div className="grid grid-cols-1 divide-y divide-yellow-700/30 md:grid-cols-3 md:divide-x md:divide-y-0">
             {[
@@ -201,7 +237,10 @@ export function ArtifactRecord({
           </div>
         )}
 
-        <section className="mb-8 rounded-2xl border border-yellow-700/40 bg-black/40 p-8 shadow-[0_0_35px_rgba(250,204,21,0.10)]">
+        <section
+          id="relic-story"
+          className="mb-8 scroll-mt-8 rounded-2xl border border-yellow-700/40 bg-black/40 p-8 shadow-[0_0_35px_rgba(250,204,21,0.10)]"
+        >
           <p className="mb-4 text-sm uppercase tracking-[0.3em] text-yellow-400">
             {journeyLabel}
           </p>
@@ -419,7 +458,7 @@ export function ArtifactRecord({
 
           {keeperAccess ? (
             <Link
-              href={actionHref ?? `/log/${artifact.id}`}
+              href={resolvedActionHref}
               className="group mt-8 flex items-center justify-between rounded-xl border border-yellow-600/70 bg-yellow-500 px-6 py-4 text-xl font-bold tracking-wide text-black shadow-[0_0_25px_rgba(250,204,21,0.25)] transition hover:bg-yellow-400"
             >
               <span>{actionLabel}</span>

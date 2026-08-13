@@ -26,7 +26,7 @@ export default async function AlphaArchivePage({
   return (
     <ArtifactRecord
       actionHref={`/alpha/log/${artifact.id}`}
-      actionLabel="Seal Another Alpha Chapter"
+      actionLabel="Write Your Chapter"
       artifact={artifact}
       backHref="/alpha"
       backLabel="✦ Alpha Test"
