@@ -77,6 +77,7 @@ export function ChapterForm({
   const [photoMessage, setPhotoMessage] = useState<string | null>(null)
   const [preparingPhoto, setPreparingPhoto] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [copyMessage, setCopyMessage] = useState<string | null>(null)
   const photoSelection = useRef(0)
 
   const describedBy = (field: ChapterFieldName) =>
@@ -84,31 +85,82 @@ export function ChapterForm({
 
   if (state.status === 'success') {
     const followLink = state.archiveUrl ?? state.archiveHref
+    const receiptTitle = state.artifactName ?? state.artifactId ?? 'Side Stories'
+    const qrSrc = followLink
+      ? `/api/keeper-receipt-qr?value=${encodeURIComponent(followLink)}`
+      : null
+    const shareText = followLink
+      ? `I added a chapter to ${receiptTitle}. Follow its journey here: ${followLink}`
+      : ''
+    const smsHref = shareText
+      ? `sms:?&body=${encodeURIComponent(shareText)}`
+      : undefined
+    const mailHref = shareText
+      ? `mailto:?subject=${encodeURIComponent(
+          `Follow ${receiptTitle}`,
+        )}&body=${encodeURIComponent(shareText)}`
+      : undefined
+
+    const copyFollowLink = async () => {
+      if (!followLink) return
+
+      try {
+        await navigator.clipboard.writeText(followLink)
+        setCopyMessage('Follow link copied.')
+      } catch {
+        setCopyMessage('Tap and hold the link above to copy it.')
+      }
+    }
 
     return (
-      <section className="space-y-6 rounded-3xl border border-yellow-500/70 bg-black/70 p-6 text-center shadow-[0_0_45px_rgba(250,204,21,0.22)] md:p-8">
+      <section
+        className="space-y-6 rounded-3xl border border-yellow-500/70 bg-black/70 p-6 text-center shadow-[0_0_45px_rgba(250,204,21,0.22)] md:p-8"
+        aria-labelledby="keeper-receipt-title"
+      >
         <div className="rounded-2xl border border-yellow-500/50 bg-yellow-500/10 p-5">
           <p className="mb-2 text-sm uppercase tracking-[0.35em] text-yellow-400">
-            Before you close this page
+            Keeper Receipt
           </p>
-          <h2 className="font-serif text-4xl text-white md:text-5xl">
+          <h2
+            id="keeper-receipt-title"
+            className="font-serif text-4xl text-white md:text-5xl"
+          >
             Screenshot this.
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-lg leading-relaxed text-zinc-300">
-            After you give the card away, this is how you can keep following
-            its journey.
+            Save this page before you pass the card on. It is your way back to
+            the story after the artifact leaves your hands.
           </p>
         </div>
 
-        <p className="text-sm uppercase tracking-[0.35em] text-yellow-400">
-          Chapter Saved
-        </p>
-        <h2 className="font-serif text-4xl text-white">
-          {state.title ?? 'Your chapter is saved.'}
-        </h2>
+        <div>
+          <p className="text-sm uppercase tracking-[0.35em] text-yellow-400">
+            Chapter Saved
+          </p>
+          <h3 className="mt-3 font-serif text-4xl text-white">
+            {state.title ?? 'Your chapter is saved.'}
+          </h3>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5">
+            <p className="mb-2 text-sm uppercase tracking-[0.25em] text-yellow-500">
+              Artifact
+            </p>
+            <p className="font-serif text-3xl text-white">{receiptTitle}</p>
+          </div>
+          <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5">
+            <p className="mb-2 text-sm uppercase tracking-[0.25em] text-yellow-500">
+              Artifact ID
+            </p>
+            <p className="font-serif text-3xl text-yellow-300">
+              {state.artifactId ?? artifactId}
+            </p>
+          </div>
+        </div>
 
         {followLink ? (
-          <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5 text-left">
+          <div className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5">
             <p className="mb-3 text-center text-sm uppercase tracking-[0.25em] text-yellow-500">
               Your Follow Link
             </p>
@@ -118,6 +170,20 @@ export function ChapterForm({
             </p>
             <p className="select-all break-all rounded-xl border border-yellow-700/30 bg-black/60 p-4 text-center text-lg font-semibold text-yellow-200">
               {followLink}
+            </p>
+            {qrSrc ? (
+              <div className="mx-auto mt-5 max-w-xs rounded-2xl border border-yellow-500/50 bg-yellow-500 p-3 shadow-[0_0_30px_rgba(250,204,21,0.2)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrSrc}
+                  alt={`QR code for ${receiptTitle}'s public story page`}
+                  className="mx-auto aspect-square w-full rounded-xl bg-white p-3"
+                />
+              </div>
+            ) : null}
+            <p className="mx-auto mt-4 max-w-lg text-center text-sm leading-relaxed text-zinc-500">
+              This QR code points to the public story archive, so you can scan
+              your screenshot later to find the card again.
             </p>
           </div>
         ) : null}
@@ -138,6 +204,38 @@ export function ChapterForm({
         <p className="text-lg leading-relaxed text-zinc-300">
           {state.message}
         </p>
+        {followLink ? (
+          <div className="grid gap-3 md:grid-cols-3">
+            <button
+              type="button"
+              onClick={copyFollowLink}
+              className="rounded-xl border border-yellow-500/60 px-5 py-4 font-bold text-yellow-200 transition hover:border-yellow-300 hover:text-yellow-100"
+            >
+              Copy Link
+            </button>
+            {smsHref ? (
+              <a
+                href={smsHref}
+                className="rounded-xl border border-yellow-500/60 px-5 py-4 font-bold text-yellow-200 transition hover:border-yellow-300 hover:text-yellow-100"
+              >
+                Text It to Myself
+              </a>
+            ) : null}
+            {mailHref ? (
+              <a
+                href={mailHref}
+                className="rounded-xl border border-yellow-500/60 px-5 py-4 font-bold text-yellow-200 transition hover:border-yellow-300 hover:text-yellow-100"
+              >
+                Email It
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+        {copyMessage ? (
+          <p role="status" className="text-sm text-yellow-200">
+            {copyMessage}
+          </p>
+        ) : null}
         {state.archiveHref ? (
           <Link
             href={state.archiveHref}

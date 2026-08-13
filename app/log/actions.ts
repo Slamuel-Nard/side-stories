@@ -88,11 +88,13 @@ export async function createChapter(
 
   if (result.status === 'accepted') {
     const archiveHref = `/artifact/${encodeURIComponent(result.artifactId)}`
+    const artifact = await getArtifact(result.artifactId)
 
     return {
       archiveHref,
       archiveUrl: publicUrl(archiveHref),
       artifactId: result.artifactId,
+      artifactName: artifact?.name,
       keeperCode: result.keeperCode,
       message:
         'Save this page before you pass the card on. The link below lets you keep following this relic’s story after it leaves your hands.',

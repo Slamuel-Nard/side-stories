@@ -89,11 +89,13 @@ export async function createAlphaChapter(
 
   if (result.status === 'accepted') {
     const archiveHref = `/alpha/archive/${encodeURIComponent(result.artifactId)}`
+    const artifact = await getAlphaArtifact(result.artifactId)
 
     return {
       archiveHref,
       archiveUrl: publicUrl(archiveHref),
       artifactId: result.artifactId,
+      artifactName: artifact?.name,
       keeperCode: result.keeperCode,
       message:
         'Save this page before you pass the card on. The link below lets you keep following this alpha relic’s story after it leaves your hands.',
