@@ -8,6 +8,7 @@ import {
   createChapter,
   createChapterPhotoUpload,
 } from '@/app/log/actions'
+import { subscribeToSmsAlerts } from '@/app/sms-alerts/actions'
 import {
   initialChapterState,
   type ChapterActionState,
@@ -16,6 +17,10 @@ import {
   formatPhotoSize,
   optimizeChapterPhoto,
 } from '@/lib/chapter-photo-client'
+import {
+  initialSmsAlertState,
+  type SmsAlertScope,
+} from '@/lib/sms-alert-validation'
 import type { ChapterFieldName } from '@/lib/chapter-validation'
 
 export type ChapterFormAction = (
@@ -51,6 +56,105 @@ function FieldError({
   )
 }
 
+function SmsAlertOptIn({
+  artifactId,
+  artifactName,
+  scope,
+}: {
+  artifactId: string
+  artifactName: string
+  scope: SmsAlertScope
+}) {
+  const [state, formAction, pending] = useActionState(
+    subscribeToSmsAlerts,
+    initialSmsAlertState,
+  )
+  const phoneError = state.fieldErrors?.phone?.[0]
+
+  return (
+    <section
+      aria-labelledby="sms-alert-title"
+      className="rounded-2xl border border-yellow-700/40 bg-zinc-950 p-5 text-left"
+    >
+      <p className="mb-3 text-center text-sm uppercase tracking-[0.25em] text-yellow-500">
+        Optional Text Alerts
+      </p>
+      <h3
+        id="sms-alert-title"
+        className="text-center font-serif text-3xl text-white"
+      >
+        Want to know when this artifact moves again?
+      </h3>
+      <p className="mx-auto mt-3 max-w-2xl text-center leading-relaxed text-zinc-400">
+        Enter your phone number and we’ll text you when a new chapter is added
+        to {artifactName}. Your number is private and never appears on the
+        site.
+      </p>
+
+      {state.status === 'success' ? (
+        <p
+          role="status"
+          className="mt-5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-center font-semibold text-emerald-200"
+        >
+          {state.message}
+        </p>
+      ) : (
+        <form action={formAction} className="mt-5 space-y-4">
+          <input type="hidden" name="artifact_id" value={artifactId} />
+          <input type="hidden" name="scope" value={scope} />
+          <div>
+            <label
+              htmlFor="sms-phone"
+              className="mb-2 block text-sm font-semibold text-zinc-200"
+            >
+              Phone number
+            </label>
+            <input
+              id="sms-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              disabled={pending}
+              defaultValue={state.values.phone}
+              aria-invalid={Boolean(phoneError)}
+              aria-describedby={phoneError ? 'sms-phone-error' : undefined}
+              className={fieldClassName}
+              placeholder="(555) 555-1234"
+            />
+            {phoneError ? (
+              <p id="sms-phone-error" className="mt-2 text-sm text-red-300">
+                {phoneError}
+              </p>
+            ) : null}
+          </div>
+
+          {state.status === 'error' && state.message ? (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-500/40 bg-red-950/50 p-4 text-sm text-red-200"
+            >
+              {state.message}
+            </p>
+          ) : null}
+
+          <button
+            type="submit"
+            disabled={pending}
+            className="w-full rounded-xl bg-yellow-500 px-6 py-4 text-lg font-bold text-black transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {pending ? 'Sending Confirmation…' : 'Text Me When It Moves'}
+          </button>
+        </form>
+      )}
+
+      <p className="mt-4 text-center text-xs leading-relaxed text-zinc-500">
+        Message and data rates may apply. Reply STOP to unsubscribe.
+      </p>
+    </section>
+  )
+}
+
 export function ChapterForm({
   action = createChapter,
   artifactId,
@@ -64,6 +168,7 @@ export function ChapterForm({
   ),
   pendingLabel = 'Saving Chapter…',
   photoUploadAction = createChapterPhotoUpload,
+  smsScope = 'standard',
 }: {
   action?: ChapterFormAction
   artifactId: string
@@ -71,6 +176,7 @@ export function ChapterForm({
   notice?: ReactNode
   pendingLabel?: string
   photoUploadAction?: ChapterPhotoUploadAction
+  smsScope?: SmsAlertScope
 }) {
   const [state, formAction, pending] = useActionState(action, initialChapterState)
   const [preparedPhoto, setPreparedPhoto] = useState<File | null>(null)
@@ -236,6 +342,11 @@ export function ChapterForm({
             {copyMessage}
           </p>
         ) : null}
+        <SmsAlertOptIn
+          artifactId={state.artifactId ?? artifactId}
+          artifactName={receiptTitle}
+          scope={smsScope}
+        />
         {state.archiveHref ? (
           <Link
             href={state.archiveHref}

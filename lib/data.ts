@@ -292,6 +292,109 @@ export async function submitAlphaStory(
 
 export type KeeperScope = 'alpha' | 'standard'
 
+export type SmsSubscriptionResult =
+  | 'accepted'
+  | 'artifact_not_found'
+  | 'rate_limited'
+
+export async function upsertSmsSubscription({
+  artifactId,
+  fingerprint,
+  phoneCiphertext,
+  phoneHash,
+  scope,
+  unsubscribeTokenHash,
+}: {
+  artifactId: string
+  fingerprint: string
+  phoneCiphertext: string
+  phoneHash: string
+  scope: KeeperScope
+  unsubscribeTokenHash: string
+}): Promise<SmsSubscriptionResult> {
+  const { data, error } = await getSupabaseAdminClient().rpc(
+    'upsert_sms_subscription',
+    {
+      p_artifact_id: artifactId,
+      p_fingerprint: fingerprint,
+      p_phone_ciphertext: phoneCiphertext,
+      p_phone_hash: phoneHash,
+      p_scope: scope,
+      p_unsubscribe_token_hash: unsubscribeTokenHash,
+    },
+  )
+
+  if (error) fail('save SMS subscription', error)
+
+  if (
+    data !== 'accepted' &&
+    data !== 'artifact_not_found' &&
+    data !== 'rate_limited'
+  ) {
+    fail(
+      'save SMS subscription',
+      new Error(`Unexpected SMS subscription result: ${data}`),
+    )
+  }
+
+  return data
+}
+
+export async function deactivateSmsSubscription({
+  artifactId,
+  phoneHash,
+  scope,
+}: {
+  artifactId: string
+  phoneHash: string
+  scope: KeeperScope
+}) {
+  const { error } = await getSupabaseAdminClient().rpc(
+    'deactivate_sms_subscription',
+    {
+      p_artifact_id: artifactId,
+      p_phone_hash: phoneHash,
+      p_scope: scope,
+    },
+  )
+
+  if (error) fail('deactivate SMS subscription', error)
+}
+
+export async function getSmsNotificationRecipients({
+  artifactId,
+  scope,
+}: {
+  artifactId: string
+  scope: KeeperScope
+}) {
+  const { data, error } = await getSupabaseAdminClient().rpc(
+    'get_sms_notification_recipients',
+    {
+      p_artifact_id: artifactId,
+      p_scope: scope,
+    },
+  )
+
+  if (error) fail('load SMS notification recipients', error)
+
+  return data.map((recipient) => ({
+    phoneCiphertext: recipient.phone_ciphertext,
+    subscriptionId: recipient.subscription_id,
+  }))
+}
+
+export async function recordSmsNotification(subscriptionId: string) {
+  const { error } = await getSupabaseAdminClient().rpc(
+    'record_sms_notification',
+    {
+      p_subscription_id: subscriptionId,
+    },
+  )
+
+  if (error) fail('record SMS notification', error)
+}
+
 export async function verifyKeeperCode({
   artifactId,
   codeHash,

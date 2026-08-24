@@ -36,15 +36,23 @@ Fill every required value in `.env.local`:
 - `SUPABASE_SERVICE_ROLE_KEY`: private server-only key used by the guarded
   chapter action.
 - `SUBMISSION_HASH_SECRET`: at least 32 random characters used to HMAC client
-  IP addresses for rate limiting.
+  IP addresses for rate limiting and to encrypt private SMS alert phone
+  numbers.
+
+Optional text-message alerts use Twilio-compatible credentials:
+
+- `TWILIO_ACCOUNT_SID`: Twilio Account SID.
+- `TWILIO_AUTH_TOKEN`: Twilio Auth Token.
+- `TWILIO_MESSAGING_FROM`: Twilio phone number in E.164 format or a Messaging
+  Service SID.
 
 Never expose the service-role key or hash secret through a `NEXT_PUBLIC_`
 variable.
 
 ## Database migration
 
-Apply
-[`supabase/migrations/202606240001_harden_side_stories.sql`](supabase/migrations/202606240001_harden_side_stories.sql)
+Apply the files in
+[`supabase/migrations`](supabase/migrations)
 through the Supabase SQL editor or your normal Supabase CLI migration workflow.
 
 Apply the remaining migrations in filename order as well. In particular,
@@ -125,9 +133,10 @@ interface.
 
 ## Deployment
 
-Deploy to any Next.js-compatible Node host. Configure all five environment
-variables listed above, apply the migration before sending traffic, and run
-`npm run check` in CI.
+Deploy to any Next.js-compatible Node host. Configure all required environment
+variables listed above, add the optional Twilio variables if text alerts should
+send, apply the migrations before sending traffic, and run `npm run check` in
+CI.
 
 The production build has no font-download dependency. CI is defined in
 `.github/workflows/ci.yml` and verifies linting, TypeScript, unit tests, and the

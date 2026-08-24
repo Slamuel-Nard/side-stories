@@ -19,6 +19,7 @@ import {
   generateKeeperCode,
   getClientIp,
 } from '@/lib/submission-security'
+import { notifyArtifactSmsSubscribers } from '@/lib/sms-alerts'
 
 function publicUrl(path: string) {
   try {
@@ -90,10 +91,20 @@ export async function createAlphaChapter(
   if (result.status === 'accepted') {
     const archiveHref = `/alpha/archive/${encodeURIComponent(result.artifactId)}`
     const artifact = await getAlphaArtifact(result.artifactId)
+    const archiveUrl = publicUrl(archiveHref)
+
+    await notifyArtifactSmsSubscribers({
+      archiveUrl,
+      artifactId: result.artifactId,
+      artifactName: artifact?.name ?? result.artifactId,
+      scope: 'alpha',
+    }).catch((error) => {
+      console.error('Unable to notify alpha SMS subscribers', error)
+    })
 
     return {
       archiveHref,
-      archiveUrl: publicUrl(archiveHref),
+      archiveUrl,
       artifactId: result.artifactId,
       artifactName: artifact?.name,
       keeperCode: result.keeperCode,

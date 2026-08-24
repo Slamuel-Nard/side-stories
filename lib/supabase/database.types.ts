@@ -223,6 +223,41 @@ export type Database = {
         }
         Returns: string
       }
+      deactivate_sms_subscription: {
+        Args: {
+          p_artifact_id: string
+          p_phone_hash: string
+          p_scope: string
+        }
+        Returns: undefined
+      }
+      get_sms_notification_recipients: {
+        Args: {
+          p_artifact_id: string
+          p_scope: string
+        }
+        Returns: {
+          phone_ciphertext: string
+          subscription_id: string
+        }[]
+      }
+      record_sms_notification: {
+        Args: {
+          p_subscription_id: string
+        }
+        Returns: undefined
+      }
+      upsert_sms_subscription: {
+        Args: {
+          p_artifact_id: string
+          p_fingerprint: string
+          p_phone_ciphertext: string
+          p_phone_hash: string
+          p_scope: string
+          p_unsubscribe_token_hash: string
+        }
+        Returns: string
+      }
       verify_keeper_code: {
         Args: {
           p_artifact_id: string

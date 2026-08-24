@@ -109,6 +109,7 @@ export default async function AlphaLogPage({
           buttonLabel="✦ Save My Alpha Chapter"
           pendingLabel="Saving Alpha Chapter…"
           photoUploadAction={createAlphaChapterPhotoUpload}
+          smsScope="alpha"
           notice={
             <>
               ✦ This alpha chapter becomes public immediately on the festival
