@@ -27,6 +27,16 @@ test('unknown artifacts render the branded not-found page', async ({ page }) => 
   ).toBeVisible()
 })
 
+test('keeper code page explains saved code access', async ({ page }) => {
+  await page.goto('/keeper-code')
+  await expect(
+    page.getByRole('heading', { name: /find your relic again/i }),
+  ).toBeVisible()
+  await expect(page.getByLabel(/artifact id/i)).toBeVisible()
+  await expect(page.getByLabel(/keeper code/i)).toBeVisible()
+  await expect(page.getByText(/unlocks Echoes/i)).toBeVisible()
+})
+
 test('printed QR artifact pages retain keeper chapter access', async ({
   page,
 }) => {

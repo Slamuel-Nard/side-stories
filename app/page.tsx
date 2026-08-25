@@ -61,6 +61,12 @@ export default async function Home() {
             >
               Begin Exploring
             </a>
+            <Link
+              href="/keeper-code"
+              className="rounded-xl border border-yellow-500/60 px-8 py-4 text-lg font-semibold text-yellow-200 transition hover:border-yellow-300 hover:bg-yellow-500/10 hover:text-yellow-100"
+            >
+              Have a Keeper Code?
+            </Link>
           </div>
         </section>
 

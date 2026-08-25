@@ -145,7 +145,10 @@ export function KeeperEchoProvider({
 
   return (
     <KeeperEchoContext.Provider value={contextValue}>
-      <section className="mb-8 rounded-2xl border border-yellow-700/40 bg-black/40 p-6">
+      <section
+        id="keeper-echo-access"
+        className="mb-8 scroll-mt-8 rounded-2xl border border-yellow-700/40 bg-black/40 p-6"
+      >
         <p className="mb-2 text-sm uppercase tracking-[0.3em] text-yellow-400">
           Keeper Echo Access
         </p>

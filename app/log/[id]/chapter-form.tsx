@@ -305,6 +305,12 @@ export function ChapterForm({
             Save this too. It lets you come back later and leave Echoes on this
             relic’s chapters. We cannot recover it for you later.
           </p>
+          <Link
+            href="/keeper-code"
+            className="mt-4 inline-flex text-sm font-semibold text-yellow-300 underline decoration-yellow-700 underline-offset-4 transition hover:text-yellow-100"
+          >
+            What can I do with my Keeper Code?
+          </Link>
         </div>
 
         <p className="text-lg leading-relaxed text-zinc-300">
