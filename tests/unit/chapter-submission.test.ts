@@ -121,6 +121,52 @@ describe('chapter submission processing', () => {
     )
   })
 
+  it('blocks hateful language before writing to the database', async () => {
+    const submit = vi.fn()
+    const blocked = ['n', 'i', 'g', 'g', 'e', 'r'].join('')
+
+    const result = await processChapterSubmission(
+      validForm({
+        story: `This chapter contains ${blocked} language and should be rejected.`,
+      }),
+      'fingerprint',
+      {
+        artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
+        submit,
+      },
+    )
+
+    expect(result.status).toBe('error')
+    expect(submit).not.toHaveBeenCalled()
+    if (result.status === 'error') {
+      expect(result.state.fieldErrors?.story?.[0]).toMatch(/hateful/i)
+    }
+  })
+
+  it('masks ordinary profanity before writing accepted chapters', async () => {
+    const submit = vi.fn().mockResolvedValue('accepted')
+
+    const result = await processChapterSubmission(
+      validForm({
+        story: 'This chapter was fucking wild and still worth remembering.',
+      }),
+      'fingerprint',
+      {
+        artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
+        submit,
+      },
+    )
+
+    expect(result.status).toBe('accepted')
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        story: 'This chapter was f****** wild and still worth remembering.',
+      }),
+    )
+  })
+
   it('uploads an optional photo and submits its storage path', async () => {
     const formData = validForm()
     const photo = new File(['photo bytes'], 'chapter.jpg', {
@@ -200,7 +246,7 @@ describe('chapter submission processing', () => {
     }
   })
 
-  it('submits a verified direct-upload photo path without uploading again', async () => {
+  it('rejects direct-upload photo paths so photos cannot bypass moderation', async () => {
     const formData = validForm()
     const photoPath =
       'standard/M-0001/12345678-1234-1234-1234-123456789abc.jpg'
@@ -209,6 +255,7 @@ describe('chapter submission processing', () => {
     formData.set('photo_signature', signature)
     const submit = vi.fn().mockResolvedValue('accepted')
     const uploadPhoto = vi.fn()
+    const removePhoto = vi.fn().mockResolvedValue(undefined)
 
     const result = await processChapterSubmission(
       formData,
@@ -216,17 +263,46 @@ describe('chapter submission processing', () => {
       {
         artifactExists: vi.fn().mockResolvedValue(true),
         createKeeperCode,
+        removePhoto,
         submit,
         uploadPhoto,
         validatePhotoPath: vi.fn().mockReturnValue(true),
       },
     )
 
-    expect(result.status).toBe('accepted')
+    expect(result.status).toBe('error')
+    expect(removePhoto).toHaveBeenCalledWith(photoPath)
     expect(uploadPhoto).not.toHaveBeenCalled()
-    expect(submit).toHaveBeenCalledWith(
-      expect.objectContaining({ photoPath }),
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('rejects a photo when moderation flags it', async () => {
+    const formData = validForm()
+    const photo = new File(['photo bytes'], 'chapter.jpg', {
+      type: 'image/jpeg',
+    })
+    formData.set('photo', photo)
+    const submit = vi.fn()
+    const uploadPhoto = vi.fn()
+
+    const result = await processChapterSubmission(
+      formData,
+      'fingerprint',
+      {
+        artifactExists: vi.fn().mockResolvedValue(true),
+        createKeeperCode,
+        moderatePhoto: vi.fn().mockResolvedValue({
+          message: 'This photo cannot be posted.',
+          status: 'rejected',
+        }),
+        submit,
+        uploadPhoto,
+      },
     )
+
+    expect(result.status).toBe('error')
+    expect(uploadPhoto).not.toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
   })
 
   it('rejects a direct-upload path with an invalid signature', async () => {

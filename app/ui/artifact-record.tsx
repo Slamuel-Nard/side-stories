@@ -15,6 +15,7 @@ import {
   KeeperEchoThread,
 } from '@/app/ui/keeper-echoes'
 import type { KeeperScope } from '@/lib/data'
+import { sanitizePublicText } from '@/lib/content-moderation'
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
@@ -270,7 +271,9 @@ export function ArtifactRecord({
                     Chapter {index + 1}
                   </p>
                   <p className="line-clamp-2 font-serif text-2xl text-white">
-                    {story.event || 'Unknown Location'}
+                    {story.event
+                      ? sanitizePublicText(story.event)
+                      : 'Unknown Location'}
                   </p>
                   <p className="mt-2 text-sm text-zinc-500">
                     {dateFormatter.format(new Date(story.created_at))}
@@ -334,11 +337,11 @@ export function ArtifactRecord({
             ) : (
               <p className="max-h-36 overflow-y-auto pr-2 text-lg leading-relaxed text-zinc-300">
                 Origin
-                {stories.map((story) => (
+                  {stories.map((story) => (
                   <span key={story.id}>
                     {' '}
                     <span className="text-yellow-500">→</span>{' '}
-                    {story.event || 'Unknown'}
+                    {story.event ? sanitizePublicText(story.event) : 'Unknown'}
                   </span>
                 ))}
               </p>
@@ -385,15 +388,19 @@ export function ArtifactRecord({
                       Chapter {index + 1}
                     </p>
                     <h3 className="mb-3 font-serif text-3xl text-white md:text-4xl">
-                      {story.traveler_name || 'Anonymous Traveler'}
+                      {story.traveler_name
+                        ? sanitizePublicText(story.traveler_name)
+                        : 'Anonymous Traveler'}
                     </h3>
                     <p className="mb-6 text-zinc-500">
-                      {story.event || 'Unknown Location'}{' '}
+                      {story.event
+                        ? sanitizePublicText(story.event)
+                        : 'Unknown Location'}{' '}
                       <span className="mx-2">•</span>
                       {dateFormatter.format(new Date(story.created_at))}
                     </p>
                     <p className="whitespace-pre-wrap text-lg leading-relaxed text-zinc-300">
-                      {story.story}
+                      {sanitizePublicText(story.story)}
                     </p>
 
                     {story.photo_path ? (
@@ -431,7 +438,7 @@ export function ArtifactRecord({
                           Hoped Next Destination
                         </p>
                         <p className="text-zinc-300">
-                          {story.next_destination}
+                          {sanitizePublicText(story.next_destination)}
                         </p>
                       </div>
                     ) : null}
@@ -442,7 +449,7 @@ export function ArtifactRecord({
                           Message to Future Holders
                         </p>
                         <p className="whitespace-pre-wrap italic text-zinc-300">
-                          “{story.message_to_future_holders}”
+                          “{sanitizePublicText(story.message_to_future_holders)}”
                         </p>
                       </div>
                     ) : null}

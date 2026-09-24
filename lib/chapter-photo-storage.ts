@@ -14,42 +14,17 @@ const extensionByType: Record<string, string> = {
 
 export type ChapterLane = 'alpha' | 'standard'
 
-export type SignedChapterPhotoUpload = {
-  path: string
-  signature: string
-  signedUrl: string
-}
-
-function chapterPhotoPath(lane: ChapterLane, artifactId: string) {
+function chapterPhotoPath(
+  lane: ChapterLane,
+  artifactId: string,
+  extension: string,
+) {
   const safeArtifactId = artifactId.replace(/[^A-Za-z0-9_-]/g, '-')
-  return `${lane}/${safeArtifactId}/${randomUUID()}.jpg`
+  return `${lane}/${safeArtifactId}/${randomUUID()}.${extension}`
 }
 
 function signChapterPhotoPath(path: string, secret: string) {
   return createHmac('sha256', secret).update(path).digest('hex')
-}
-
-export async function createSignedChapterPhotoUpload(
-  lane: ChapterLane,
-  artifactId: string,
-  secret: string,
-): Promise<SignedChapterPhotoUpload> {
-  const path = chapterPhotoPath(lane, artifactId)
-  const { data, error } = await getSupabaseAdminClient()
-    .storage
-    .from(CHAPTER_PHOTO_BUCKET)
-    .createSignedUploadUrl(path)
-
-  if (error) {
-    console.error('Supabase signed chapter photo upload failed', error)
-    throw new Error('Unable to prepare chapter photo upload.', { cause: error })
-  }
-
-  return {
-    path,
-    signature: signChapterPhotoPath(path, secret),
-    signedUrl: data.signedUrl,
-  }
 }
 
 export function verifyChapterPhotoPath(
@@ -81,8 +56,7 @@ export async function uploadChapterPhoto(
     throw new Error('Unsupported chapter photo type.')
   }
 
-  const safeArtifactId = artifactId.replace(/[^A-Za-z0-9_-]/g, '-')
-  const path = `${lane}/${safeArtifactId}/${randomUUID()}.${extension}`
+  const path = chapterPhotoPath(lane, artifactId, extension)
   const bytes = new Uint8Array(await file.arrayBuffer())
   const { error } = await getSupabaseAdminClient()
     .storage

@@ -7,7 +7,6 @@ import {
   type ChapterActionState,
 } from '@/lib/chapter-submission'
 import {
-  createSignedChapterPhotoUpload,
   removeChapterPhoto,
   uploadChapterPhoto,
   verifyChapterPhotoPath,
@@ -20,6 +19,7 @@ import {
   getClientIp,
 } from '@/lib/submission-security'
 import { notifyArtifactSmsSubscribers } from '@/lib/sms-alerts'
+import { moderateChapterPhoto } from '@/lib/image-moderation'
 
 function publicUrl(path: string) {
   try {
@@ -30,16 +30,6 @@ function publicUrl(path: string) {
   } catch {
     return path
   }
-}
-
-export async function createAlphaChapterPhotoUpload(artifactId: string) {
-  const secret = process.env.SUBMISSION_HASH_SECRET
-
-  if (!secret || secret.length < 32 || !(await getAlphaArtifact(artifactId))) {
-    throw new Error('Alpha chapter photo uploads are temporarily unavailable.')
-  }
-
-  return createSignedChapterPhotoUpload('alpha', artifactId, secret)
 }
 
 export async function createAlphaChapter(
@@ -82,6 +72,7 @@ export async function createAlphaChapter(
     },
     uploadPhoto: (file, artifactId) =>
       uploadChapterPhoto(file, 'alpha', artifactId),
+    moderatePhoto: moderateChapterPhoto,
     removePhoto: removeChapterPhoto,
     submit: submitAlphaStory,
     validatePhotoPath: (path, signature) =>

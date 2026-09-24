@@ -39,6 +39,11 @@ Fill every required value in `.env.local`:
   IP addresses for rate limiting and to encrypt private SMS alert phone
   numbers.
 
+Optional chapter photo moderation:
+
+- `OPENAI_API_KEY`: enables OpenAI moderation checks for uploaded chapter
+  photos before they are attached to the public archive.
+
 Optional text-message alerts use Twilio-compatible credentials:
 
 - `TWILIO_ACCOUNT_SID`: Twilio Account SID.

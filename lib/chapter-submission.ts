@@ -13,6 +13,11 @@ import type {
   StorySubmission,
   StorySubmissionResult,
 } from '@/lib/data'
+import {
+  moderateChapterText,
+  sanitizeChapterSubmissionText,
+} from '@/lib/content-moderation'
+import type { ImageModerationResult } from '@/lib/image-moderation'
 
 export type ChapterActionState = {
   archiveHref?: string
@@ -35,6 +40,7 @@ export const initialChapterState: ChapterActionState = {
 export type ChapterSubmissionDependencies = {
   artifactExists: (artifactId: string) => Promise<boolean>
   createKeeperCode: () => { code: string; hash: string }
+  moderatePhoto?: (file: File) => Promise<ImageModerationResult>
   removePhoto?: (path: string) => Promise<void>
   submit: (submission: StorySubmission) => Promise<StorySubmissionResult>
   uploadPhoto?: (file: File, artifactId: string) => Promise<string>
@@ -95,24 +101,43 @@ export async function processChapterSubmission(
     }
   }
 
-  const chapter = validation.data
-  let photoPath = photoPathValidation.path
-  let photoUploadAttempted = false
+  const textModeration = validation.success
+    ? moderateChapterText(values)
+    : null
 
-  if (
-    photoPath &&
-    (!photoPathValidation.signature ||
-      !dependencies.validatePhotoPath?.(
-        photoPath,
-        photoPathValidation.signature,
-      ))
-  ) {
+  if (textModeration && !textModeration.success) {
     return {
       status: 'error',
       state: {
         status: 'error',
-        message: 'The prepared photo upload expired. Please choose it again.',
-        fieldErrors: { photo: ['Please choose the photo again.'] },
+        message:
+          'This chapter contains hateful or racist language and cannot be posted.',
+        fieldErrors: textModeration.fieldErrors,
+        values,
+      },
+    }
+  }
+
+  const chapter = sanitizeChapterSubmissionText(validation.data)
+  let photoPath = photoPathValidation.path
+  let photoUploadAttempted = false
+
+  if (photoPath) {
+    if (
+      photoPathValidation.signature &&
+      dependencies.validatePhotoPath?.(photoPath, photoPathValidation.signature)
+    ) {
+      await cleanUpPhoto(photoPath, dependencies.removePhoto)
+    }
+
+    return {
+      status: 'error',
+      state: {
+        status: 'error',
+        message: 'Please choose the photo again before saving this chapter.',
+        fieldErrors: {
+          photo: ['Please choose the photo again before saving.'],
+        },
         values,
       },
     }
@@ -133,6 +158,42 @@ export async function processChapterSubmission(
     if (!photoPath && photoValidation.file) {
       if (!dependencies.uploadPhoto) {
         throw new Error('Chapter photo uploads are not configured.')
+      }
+
+      let photoModeration: ImageModerationResult | undefined
+
+      try {
+        photoModeration = await dependencies.moderatePhoto?.(
+          photoValidation.file,
+        )
+      } catch (error) {
+        console.error('Chapter photo moderation failed', error)
+        return {
+          status: 'error',
+          state: {
+            status: 'error',
+            message:
+              'The photo could not be checked for safety. Please try again or submit without a photo.',
+            fieldErrors: {
+              photo: [
+                'The photo could not be checked. Please try again or remove it.',
+              ],
+            },
+            values,
+          },
+        }
+      }
+
+      if (photoModeration?.status === 'rejected') {
+        return {
+          status: 'error',
+          state: {
+            status: 'error',
+            message: photoModeration.message,
+            fieldErrors: { photo: [photoModeration.message] },
+            values,
+          },
+        }
       }
 
       photoUploadAttempted = true

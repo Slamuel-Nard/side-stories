@@ -4,10 +4,7 @@ import type { ReactNode } from 'react'
 import { useActionState, useRef, useState } from 'react'
 import Link from 'next/link'
 
-import {
-  createChapter,
-  createChapterPhotoUpload,
-} from '@/app/log/actions'
+import { createChapter } from '@/app/log/actions'
 import { subscribeToSmsAlerts } from '@/app/sms-alerts/actions'
 import {
   initialChapterState,
@@ -27,14 +24,6 @@ export type ChapterFormAction = (
   previousState: ChapterActionState,
   formData: FormData,
 ) => Promise<ChapterActionState>
-
-export type ChapterPhotoUploadAction = (
-  artifactId: string,
-) => Promise<{
-  path: string
-  signature: string
-  signedUrl: string
-}>
 
 const fieldClassName =
   'w-full rounded-xl border border-yellow-700/40 bg-black/50 p-4 text-white placeholder:text-zinc-500 focus:border-yellow-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60'
@@ -167,7 +156,6 @@ export function ChapterForm({
     </>
   ),
   pendingLabel = 'Saving Chapter…',
-  photoUploadAction = createChapterPhotoUpload,
   smsScope = 'standard',
 }: {
   action?: ChapterFormAction
@@ -175,7 +163,6 @@ export function ChapterForm({
   buttonLabel?: string
   notice?: ReactNode
   pendingLabel?: string
-  photoUploadAction?: ChapterPhotoUploadAction
   smsScope?: SmsAlertScope
 }) {
   const [state, formAction, pending] = useActionState(action, initialChapterState)
@@ -372,32 +359,15 @@ export function ChapterForm({
     }
 
     setUploadingPhoto(true)
-    setPhotoMessage('Uploading prepared photo…')
+    setPhotoMessage('Checking photo and saving chapter…')
 
     try {
-      const upload = await photoUploadAction(artifactId)
-      const uploadBody = new FormData()
-      uploadBody.append('cacheControl', '31536000')
-      uploadBody.append('', preparedPhoto)
-      const uploadResponse = await fetch(upload.signedUrl, {
-        method: 'PUT',
-        headers: { 'x-upsert': 'false' },
-        body: uploadBody,
-      })
-
-      if (!uploadResponse.ok) {
-        throw new Error(`Photo storage returned ${uploadResponse.status}.`)
-      }
-
-      formData.delete('photo')
-      formData.set('photo_path', upload.path)
-      formData.set('photo_signature', upload.signature)
-      setPhotoMessage('Photo uploaded. Saving chapter…')
+      formData.set('photo', preparedPhoto)
       formAction(formData)
     } catch (error) {
-      console.error('Direct chapter photo upload failed', error)
+      console.error('Prepared chapter photo submission failed', error)
       setPhotoMessage(
-        'The photo upload could not connect. Please check your signal and try again.',
+        'The photo could not be attached. Please check your signal and try again.',
       )
     } finally {
       setUploadingPhoto(false)

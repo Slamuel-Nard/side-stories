@@ -10,6 +10,7 @@ import {
 import { getHomeData } from '@/lib/data'
 import { countUniqueLocations } from '@/lib/location'
 import { DiscoverArtifactButton } from '@/app/ui/discover-artifact-button'
+import { sanitizePublicText } from '@/lib/content-moderation'
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
@@ -233,10 +234,15 @@ export default async function Home() {
                 >
                   <p className="mb-2 text-yellow-400">{story.artifact_id}</p>
                   <h3 className="mb-2 font-serif text-2xl text-white">
-                    {story.traveler_name || 'Anonymous Traveler'}
+                    {story.traveler_name
+                      ? sanitizePublicText(story.traveler_name)
+                      : 'Anonymous Traveler'}
                   </h3>
                   <p className="text-zinc-400">
-                    {story.event || 'Unknown Location'} •{' '}
+                    {story.event
+                      ? sanitizePublicText(story.event)
+                      : 'Unknown Location'}{' '}
+                    •{' '}
                     {dateFormatter.format(new Date(story.created_at))}
                   </p>
                 </Link>

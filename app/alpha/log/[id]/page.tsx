@@ -5,7 +5,6 @@ import { connection } from 'next/server'
 
 import {
   createAlphaChapter,
-  createAlphaChapterPhotoUpload,
 } from '@/app/alpha/log/actions'
 import { ChapterForm } from '@/app/log/[id]/chapter-form'
 import {
@@ -108,7 +107,6 @@ export default async function AlphaLogPage({
           artifactId={artifact.id}
           buttonLabel="✦ Save My Alpha Chapter"
           pendingLabel="Saving Alpha Chapter…"
-          photoUploadAction={createAlphaChapterPhotoUpload}
           smsScope="alpha"
           notice={
             <>
