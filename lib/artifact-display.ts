@@ -53,7 +53,9 @@ const fallback: ArtifactImageLayout = {
 }
 
 export function getArtifactImageLayout(artifactId: string) {
-  return artifactImages[artifactId] ?? fallback
+  // Serialized copies share their original card design and QR placement.
+  const family = /^([MARFHSD])-\d{4}$/.exec(artifactId)?.[1]
+  return artifactImages[artifactId] ?? artifactImages[`${family}-0001`] ?? fallback
 }
 
 export function getArtifactImageUrl(imageUrl: string) {

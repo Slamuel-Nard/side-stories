@@ -86,6 +86,22 @@ npx supabase gen types typescript --project-id YOUR_PROJECT_ID \
 Review generated changes before committing; the application deliberately
 selects only public fields.
 
+### Serialized Visitor and Yūhosha cards
+
+`supabase/migrations/202612010001_add_serialized_visitor_yuhosha.sql` adds
+Visitor `F-0002` / `F-0003` and Yūhosha `R-0002` / `R-0003`. Apply it to
+the production Supabase project before programming the NFC cards. It copies
+the original cards' metadata only, leaves existing rows untouched on reruns,
+and never copies or changes chapters. No schema/type regeneration is needed.
+
+Program each NFC with `https://www.discoversidestories.com/artifact/<ID>`
+(uppercase ID). The existing dynamic routes provide the card page,
+`/log/<ID>` chapter form, and `/archive/<ID>` read-only history. Chapters,
+keeper codes, echoes, and subscriptions remain scoped to the full card ID.
+The four cards also appear in the main catalog; the three-card alpha catalog
+is unchanged. The artwork is shared with each original design, while the page
+shows the individual serial number.
+
 ## Development and checks
 
 ```bash
