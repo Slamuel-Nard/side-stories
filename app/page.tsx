@@ -11,6 +11,8 @@ import { getHomeData } from '@/lib/data'
 import { countUniqueLocations } from '@/lib/location'
 import { DiscoverArtifactButton } from '@/app/ui/discover-artifact-button'
 import { sanitizePublicText } from '@/lib/content-moderation'
+import { getFeaturedArtifacts } from '@/lib/artifact-catalog'
+import { ArtifactSearch } from '@/app/ui/artifact-search'
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
@@ -21,6 +23,7 @@ export default async function Home() {
   await connection()
 
   const { artifacts, stories } = await getHomeData()
+  const featuredArtifacts = getFeaturedArtifacts(artifacts)
   const chapterCount = stories.length
   const travelerCount = new Set(
     stories.map((story) => story.traveler_name).filter(Boolean),
@@ -68,6 +71,9 @@ export default async function Home() {
             >
               Have a Keeper Code?
             </Link>
+          </div>
+          <div className="mx-auto mt-10 max-w-2xl text-left">
+            <ArtifactSearch artifactIds={artifacts.map((artifact) => artifact.id)} />
           </div>
         </section>
 
@@ -149,19 +155,19 @@ export default async function Home() {
 
         <section id="relics" className="mb-24 text-center">
           <p className="mb-4 text-sm uppercase tracking-[0.45em] text-yellow-400">
-            Current Artifacts
+            Explore the Collection
           </p>
           <h2 className="mb-12 font-serif text-5xl text-yellow-400">
-            Choose Your Relic
+            Seven Legendary Designs
           </h2>
 
-          {artifacts.length === 0 ? (
+          {featuredArtifacts.length === 0 ? (
             <p className="text-zinc-400">
               No artifacts are currently listed in the archive.
             </p>
           ) : (
             <div className="grid gap-5 md:grid-cols-3">
-              {artifacts.map((artifact) => {
+              {featuredArtifacts.map((artifact) => {
                 const imageLayout = getArtifactImageLayout(artifact.id)
 
                 return (

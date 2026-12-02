@@ -2,6 +2,32 @@ import { expect, test } from '@playwright/test'
 
 const artifactId = process.env.E2E_ARTIFACT_ID ?? 'M-0001'
 
+test('homepage shows seven designs and searches serials in read-only mode', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#relics a')).toHaveCount(7)
+  const search = page.getByRole('search', { name: 'Find a card’s story' })
+  await search.getByLabel('Find your card by serial number').fill('f 15')
+  await search.getByRole('button', { name: 'View Story' }).click()
+  await expect(page).toHaveURL(/\/archive\/F-0015$/)
+  await expect(page.getByText(/only the current keeper/i)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Write Your Chapter' })).toHaveCount(0)
+  await expect(page.locator('a[href^="/log/"]')).toHaveCount(0)
+})
+
+test('serial search explains invalid and unknown IDs without navigating', async ({ page }) => {
+  await page.goto('/')
+  const search = page.getByRole('search', { name: 'Find a card’s story' })
+  const input = search.getByLabel('Find your card by serial number')
+  await input.fill('not a serial')
+  await input.press('Enter')
+  await expect(search.getByRole('status')).toContainText('Enter a card serial number')
+  await input.fill('F-9999')
+  await input.press('Enter')
+  await expect(search.getByRole('status')).toContainText('couldn’t find that serial')
+  await expect(input).toHaveValue('F-9999')
+  await expect(page).toHaveURL(/\/$/)
+})
+
 test('homepage opens a public artifact history without keeper controls', async ({
   page,
 }) => {

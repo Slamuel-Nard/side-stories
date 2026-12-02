@@ -86,7 +86,7 @@ npx supabase gen types typescript --project-id YOUR_PROJECT_ID \
 Review generated changes before committing; the application deliberately
 selects only public fields.
 
-### Serialized Visitor and Yūhosha cards
+### Serialized cards
 
 `supabase/migrations/202612010001_add_serialized_visitor_yuhosha.sql` adds
 Visitor `F-0002` / `F-0003` and Yūhosha `R-0002` / `R-0003`. Apply it to
@@ -101,6 +101,28 @@ keeper codes, echoes, and subscriptions remain scoped to the full card ID.
 The four cards also appear in the main catalog; the three-card alpha catalog
 is unchanged. The artwork is shared with each original design, while the page
 shows the individual serial number.
+
+`supabase/migrations/20261201235108_add_more_serialized_cards.sql` adds
+Yūhosha `R-0004`, Visitor `F-0004`, and Intergalactic Guide `A-0002`,
+`A-0003`, and `A-0004` using the same isolated-history setup. NFC links use
+the same `/artifact/<ID>` format above.
+
+`supabase/migrations/20261201235451_seed_serialized_card_origin_stories.sql`
+copies only The Merchant of Mischief's `Origin Story` from each original
+`A-0001`, `F-0001`, and `R-0001` to serials 0002–0004 of the same family.
+It preserves the text, attribution, and original date, skips cards that already
+have an origin, and never copies keeper credentials, echoes, or subscriptions.
+
+`supabase/migrations/20261201235809_complete_fifteen_cards_per_design.sql`
+completes serials `0001`–`0015` for all seven prefixes (`M`, `A`, `R`, `F`,
+`H`, `S`, `D`): 105 individual cards. It adds only missing cards and origins,
+preserves existing chapters and card metadata, and leaves alpha data unchanged.
+Each new card starts with its design's Merchant origin; future chapters belong
+only to that full serial ID. Rerunning the migration does not duplicate origins.
+
+For example, program Visitor number 15 with
+`https://www.discoversidestories.com/artifact/F-0015`.
+Test each NFC and confirm its displayed serial before permanently locking it.
 
 ## Development and checks
 

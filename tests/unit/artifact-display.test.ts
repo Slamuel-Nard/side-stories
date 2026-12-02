@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { getArtifactImageLayout, getQrMaskStyle } from '@/lib/artifact-display'
 
 describe('serialized card artwork', () => {
-  it.each([
-    ['F-0002', 'F-0001'],
-    ['F-0003', 'F-0001'],
-    ['R-0002', 'R-0001'],
-    ['R-0003', 'R-0001'],
-  ])('%s uses the layout and QR mask of %s', (serial, original) => {
+  const cards = ['M', 'A', 'R', 'F', 'H', 'S', 'D'].flatMap((prefix) =>
+    Array.from({ length: 15 }, (_, index) => [
+      `${prefix}-${String(index + 1).padStart(4, '0')}`,
+      `${prefix}-0001`,
+    ]),
+  )
+
+  it.each(cards)('%s uses the layout and QR mask of %s', (serial, original) => {
     expect(getArtifactImageLayout(serial)).toEqual(getArtifactImageLayout(original))
     expect(getQrMaskStyle(serial)).toEqual(getQrMaskStyle(original))
   })
